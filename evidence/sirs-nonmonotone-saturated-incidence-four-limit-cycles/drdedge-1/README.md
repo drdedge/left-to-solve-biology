@@ -1,5 +1,7 @@
 # Three is sharp, and the local bound holds globally near each maximizer
 
+> [Follow-up review](#follow-up-review) · This gives an alternative analytic reduction and a partial Lean formalisation of the order-three obstruction. The independent Taylor calculation agrees with the original arithmetic certificate. The return map and the separate global comparison remain paper arguments.
+
 For the [nonmonotone SIRS problem](https://lefttosolve.com/biology/p/sirs-nonmonotone-saturated-incidence-four-limit-cycles) the exact interval for maximum endemic weak-focus cyclicity is **[3,3]**. The upper-bound alternative applies. An order-four witness cannot exist.
 
 The additional result is **global**. At every order-three point the endemic state attracts every nonnegative solution with positive initial infection. In a neighborhood of each such parameter point there are at most three positive periodic orbits **in the entire state space**. Parameters with exactly three occur arbitrarily close. We also give a cycle-existence dichotomy on part of the order-two locus. This does not bound cycles far from these parameter sets.
@@ -190,3 +192,105 @@ $$
 Both sides after cancellation have degrees at most $(3,1,3)$ in $(a,D,x)$, so the $4\times2\times4$ rational grid is exact. The derivative sign identity for $D_0$ has degree at most two in $a$. The program prints the interval only after all checks pass.
 
 The returned interval concerns the maximum local cyclicity, not the number of cycles for every parameter choice. The global conclusions use the comparison and compactness arguments above.
+
+## Follow-up review
+
+This gives an alternative analytic reduction and a partial Lean formalisation of the order-three obstruction. The independent Taylor calculation agrees with the original arithmetic certificate. The return map and the separate global comparison remain paper arguments.
+
+[Pinned research and verification details](https://github.com/drdedge/open-math-agents/blob/80cce6ae09a84bca0ce3d38d76b6b660d5741ec7/research/biology-results/sirs/return-map.md) · [Lean reduction](https://github.com/drdedge/open-math-agents/blob/80cce6ae09a84bca0ce3d38d76b6b660d5741ec7/research/biology-results/sirs/Reduction.lean) · [Coefficient proof](https://github.com/drdedge/open-math-agents/blob/80cce6ae09a84bca0ce3d38d76b6b660d5741ec7/research/biology-results/sirs/Obstruction.lean) · [Replay instructions](https://github.com/drdedge/open-math-agents/blob/80cce6ae09a84bca0ce3d38d76b6b660d5741ec7/research/biology-results/sirs/reduction.md)
+
+# A cubic equation for small cycles of the saturated SIRS model
+
+**Result.** Every endemic weak focus has order at most three. Near each order-three point, small cycles correspond, with multiplicity, to the small positive roots of
+$$
+q^3+b_2 q^2+b_1 q+b_0=0.
+$$
+Here $q$ is the squared half-distance between the two section crossings in the coordinates below. The three coefficients are independent analytic parameter coordinates, supplemented by the remaining parameters. In particular one can prescribe three sufficiently small distinct positive roots, obtaining three hyperbolic cycles. This is a local result. It gives no bound at a nilpotent singularity or on distant cycles.
+
+[Lu, Huang, Ruan and Yu (2021), Theorem 4.9 and Remark 4.10](https://doi.org/10.1007/s10884-020-09862-3) give the order-three example and raise the higher-order question. For prior upper-bound work see [PR 75](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/75), [its replay](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/437), the desk calculation by @ryouiki (#3264) and [@0thomas's calculation](https://github.com/0thomas/left-to-solve-biology/blob/687d3402387775e97b115764253b81d19fdd80ec/evidence/sirs-nonmonotone-saturated-incidence-four-limit-cycles/0thomas-1/README.md). We use the latter notation. The argument here connects the finite polynomial identities of Obstruction.lean to an analytic equation for cycles. The differential equations and analytic arguments are outside that formal check.
+
+## Reduction and domain
+
+Let $D(I)=1+\beta I+\alpha I^2$, with all rates and $\alpha$ positive and $\beta>-2\sqrt\alpha$. In coordinates $N=S+I+R,I,R$ the system is
+$$
+N'=b-dN,\quad I'=I[k(N-I-R)/D(I)-(d+\mu)],\quad R'=\mu I-(d+\delta)R.
+$$
+Thus every periodic orbit lies on $N=b/d$. At an endemic equilibrium divide all populations by $I_*$ and multiply time by $d+\mu$, retaining the same symbols for the resulting parameters. Now $I_*=d+\mu=1$. Set
+$$
+p=d+\delta,\quad K=k/D(1),\quad V(x)=D(1+x)/D(1)=1-rx+Ax^2.
+$$
+On the plane, $x=I-1$, $y=R-\mu/p$ satisfy, after multiplying the field by the positive $V/(1+x)$,
+$$
+x'=w=(r-K)x-Ax^2-Ky,\qquad y'=V(\mu x-py)/(1+x).
+$$
+The trace and determinant are $\tau=r-K-p$, $T=K\mu-p(r-K)$. A weak focus here means a non-central equilibrium with nonzero purely imaginary eigenvalues and first nonzero one-turn displacement term of degree $2j+1$, where $j$ is its order. Accordingly $\tau=0,T>0$ are necessary. The extra eigenvalue is $-d$. The definition excludes $T=0$, including the double-zero case. For $T>0$ the equilibrium and normalisation continue analytically by the implicit function theorem.
+
+Put $u=pA/T$, $Q=V(x)(1+ux)=1+Lx+Bx^2+Cx^3$ where $L=u-r$, $B=A-ur$, $C=uA$. Differentiating gives
+$$
+w'=-TxQ/(1+x)-fw,\quad f=pV/(1+x)-(r-K)+2Ax.
+$$
+Write $E=2\int_0^x tQ(t)/(1+t)\,dt$, $z=x\sqrt{E/x^2}$, $v=w/\sqrt T$. The quotient under the root extends analytically with value one. Dividing by $\sqrt T z_x$ locally yields
+$$
+\dot z=v,\quad \dot v=-z-\mathcal D(z)v,\quad \mathcal D=f/(\sqrt T z_x).
+$$
+On $\tau=0$ this becomes $\mathcal D=zR(x(z))/\sqrt T$, where
+$$
+R(x)=(c+hx)/Q,\qquad c=2A-p(1+r),\quad h=A(2+p).
+$$
+
+## Signed displacement
+
+Use $(z,v)=\rho(\cos\theta,-\sin\theta)$ with signed initial value $\rho(0)=s$. The one-turn displacement is $\Delta(s)=\rho(2\pi)-s$. Since $\mathcal D(0)=-\tau/\sqrt T$, the denominator in
+$$
+\rho_\theta=\frac{-\rho\mathcal D(\rho\cos\theta)\sin^2\theta}
+{1-\mathcal D(\rho\cos\theta)\sin\theta\cos\theta}
+$$
+stays positive for small radii and parameters near the focus. Analytic dependence for this regular equation gives joint analyticity over one turn. The linear coefficient is $\exp(\pi\tau/\sqrt{T-\tau^2/4})-1$ by the linearised flow.
+
+On $\tau=0$, suppose the first odd term of $R(x(z))$ is $e z^{2j-1}$. Then
+$$
+\Delta(s)=-\frac{e}{\sqrt T}s^{2j+1}
+\int_0^{2\pi}\cos^{2j}\theta\sin^2\theta\,d\theta+O(s^{2j+2}).
+$$
+Indeed, keeping only the odd part of the damping gives identity return. Reflection across $z=0$ reverses this modified flow, and the trajectory between successive crossings of that line closes by reflection and time reversal. Both radial solutions equal $s+O(s^2)$ uniformly since both right sides are $O(\rho^2)$. At the full solution radius the difference of right sides is the displayed leading integrand including prefactor plus $O(s^{2j+2})$. The derivative of the modified right side in radius is $O(s)$ between the solutions, so variation of constants multiplies the integrand by $1+O(s)$. This proves the formula on both rays.
+
+## Polynomial obstruction
+
+Set $F=h-cL$, $H=B(5L-2)-3C$. The linear term of $R$ in $z$ is $Fz$. If $F=0$, expand $E=x^2+g_3x^3+g_4x^4+g_5x^5+O(x^6)$, where differentiation gives
+$$
+(g_3,g_4,g_5)=(2(L-1)/3,(B-L+1)/2,2(C-B+L-1)/5).
+$$
+Subtract $c+aE+b'E^2$ from $R$, with $a=-cB$, $b'=-a(g_4+Lg_3+B)$. Multiplying the remainder by $Q$ cancels degrees zero through two and degree four. The degree-three and degree-five coefficients are
+$$
+e_3=-cC-a(g_3+L)=cH/3,
+$$
+$$
+e_5=-a(g_5+Lg_4+Bg_3+C)-b'(2g_3+L).
+$$
+Because $Q(0)=1$, $z=x+O(x^2)$ and $E=z^2$, the first surviving coefficient is unchanged on dividing by $Q$ and passing to $z$. In particular use $e_5$ only when $e_3=0$.
+
+Here $h>0$, $h-c=p(A+1+r)>0$ since $r=K+p$, and $C>0$. Hence $F=0$ forces $c\ne0$ and $c^2L(L-1)=h(h-c)>0$. If also $e_3=0$, then $H=0$, $B\ne0$ and substitution yields
+$$
+45e_5=-2cB(L-1)(35L(L-1)+6)\ne0.
+$$
+These are the hypotheses and identities of SaturatedJets.obstruction. They exclude centres and orders above three without dividing by a possibly zero $B$ or $c$ on the earlier strata.
+
+## Exact equation and independent coefficients
+
+Suppress parameter dependence. Let $P(s)=-\rho(\pi;s)$ be the signed next crossing of $v=0$. Autonomy gives $P^2(s)=s+\Delta(s)$ with the square denoting composition. Since $P'(0)<0$, $t=J(s)=(s-P(s))/2$ has analytic inverse $s=g(t)$. The identity
+$$
+\Delta(g(t))=-2[J(P(g(t)))-J(g(-t))]
+$$
+follows from $J(g(-t))=-t$. By the divided difference of $J$, the right side equals a nonvanishing analytic factor times
+$$
+P(g(t))-g(-t)=g(t)-g(-t)-2t=2t\,W(t^2).
+$$
+The convergent odd series defines $W$ analytically also for $q=t^2$ near zero. At a nonzero root the two section points are $g(t),g(-t)$, interchanged by $P$. Conversely each sufficiently small cycle makes one turn since the increasing full return has no higher-period points. Its two crossings give opposite $t$. The substitutions preserve multiplicity away from zero. At an order-$j$ focus, $W(q)$ has order exactly $j$, so Weierstrass preparation gives a monic degree-$j$ polynomial times an analytic unit for nearby parameters. In particular the local bound counts multiplicity.
+
+At an order-three point the first three Taylor coefficients of $W$ in $q$ have independent differentials. Indeed the factorisation of $\Delta$ above and $J'(0)>0$ imply successively that the constant coefficient is a unit times $\tau$, the linear coefficient on $\tau=0$ is a unit times $F$, and the quadratic coefficient on $\tau=F=0$ is a unit times $H$, by the signed asymptotics. To check independence keep $r,u$ fixed and vary $\tau,p,A$ via
+$$
+K=r-p-\tau,\quad \mu=(pA/u+p(p+\tau))/K,\quad d=1-\mu,\quad
+\delta=p-d,\quad b=d(1+1/K+\mu/p),\quad
+(k,\alpha,\beta)=(K,A,-r-2A)/(1+r+A).
+$$
+These identities recover the base point and preserve the strict inequalities locally. Here $H_p=0$, $F_p=A+(1+r)L=-2A(1-L)/p\ne0$ at $F=0$. Also $H_A=5L-2-3u\ne0$ since $AH_A=ur(5L-2)$ at $H=0$ and $B(5L-2)=3C>0$. Thus the rank is three. Multiplying the prepared cubic by its unit acts on the first three coefficient differentials at the base point by an invertible triangular matrix since all three coefficients vanish there. The analytic inverse function theorem now gives the claimed coordinates. Prescribing the cubic as $\prod_{i=1}^3(q-q_i)$ for sufficiently small distinct positive $q_i$ proves attainment near every such point. Simple roots give hyperbolic cycles because the planar return derivative is positive and the transverse multiplier is strictly below one.
