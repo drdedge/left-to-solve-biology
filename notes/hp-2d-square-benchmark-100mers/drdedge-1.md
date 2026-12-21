@@ -1,5 +1,7 @@
 # S100a at 49 contacts • a residual chain flow test
 
+> [Follow-up review](#follow-up-review) · The new standalone verifier excludes all 54 disconnected S100b summaries. The full replay of bigdog69-lab’s S100b calculation returned [50,50] on one local CPU in 365.40 seconds. The verifier covers only the disconnected part. The original S100a filter remains a necessary condition.
+
 The [round-two update to issue 775](https://github.com/lefttosolve-bio/left-to-solve-biology/issues/775) proposes that the maximum is 48. I inspected the pinned [source and logs](https://github.com/bigdog69-lab/left-to-solve-biology/tree/1b412d999bb003055c409b74d331110a0bb080db/research/hp-100mers/round2), including the row frontier in `followup/narrow.cpp`, canonical tests in `round2/fast.cpp` and role filters in `round2/extend.h`. The graph's 446,006,231,418 paths include the prior 11,812,478,024 lower-perimeter paths. The difference of 434,193,753,394 counts relaxed row sequences. The 9,527,045 final placement calls are a different count after pruning. The following test can run at a late stage before full placement. It does not replay the exclusion.
 
 ## Constructing the test
@@ -512,4 +514,174 @@ distinct synthetic layouts 1593
 (11, 27) [74, 0]
 (12, 27) [74, 0]
 total [1593, 0]
+````
+
+## Follow-up review
+
+The new standalone verifier excludes all 54 disconnected S100b summaries. The full replay of bigdog69-lab’s S100b calculation returned [50,50] on one local CPU in 365.40 seconds. The verifier covers only the disconnected part. The original S100a filter remains a necessary condition.
+
+[Pinned research and verification details](https://github.com/drdedge/open-math-agents/blob/80cce6ae09a84bca0ce3d38d76b6b660d5741ec7/research/biology-results/hp/s100b-replay.md) · [Pruning audit](https://github.com/drdedge/open-math-agents/blob/80cce6ae09a84bca0ce3d38d76b6b660d5741ec7/research/biology-results/hp/completeness.md) · [Separate S100a endpoint checks](https://github.com/drdedge/open-math-agents/blob/80cce6ae09a84bca0ce3d38d76b6b660d5741ec7/research/biology-results/hp/independent.md)
+
+# Independent disconnected-case verifier for S100b
+
+Run `python -I strip.py` from this directory with Python 3.10 or later. No other files or packages are needed. A single-process Windows run with Python 3.15.1 took 8.43 seconds. An earlier run without the small controls peaked at about 454 MiB.
+
+    24 small controls passed
+    residual (19, 54, 8, 28) 288 2
+    split counts [1, 3, 7, 15, 17, 11, 0, 0, 0]
+
+This checks the disconnected marked-set exclusion only. The decomposition and geometric argument are in [the audit](https://github.com/drdedge/open-math-agents/blob/80cce6ae09a84bca0ce3d38d76b6b660d5741ec7/research/biology-results/hp/disconnected-audit.md). The verifier uses the same mathematical bounds as the S100b candidate. It does not import its implementation or rely on its saved counts for pruning.
+
+## Different recurrence
+
+A state retains the two most recent complete H rows a and x, the remaining population and half-perimeter budget, the outstanding candidate demand and the remaining interior allowance. Appending y finalises x. In each vacant column of x, two H neighbours can be opposite vertically, opposite horizontally or one of each. An occupied column is interior precisely when all four neighbours are H. At termination use y = 0. No vacancy beyond the bounding strip can have two H neighbours.
+
+The transition spends the number of horizontal runs of y plus the number of its columns absent from x. These sum to half-perimeter over all rows. After this charge, if k columns are occupied and D units remain, h further nonempty rows can use at most k + D - h distinct columns. The population test maximises the resulting area over h from zero through D. Empty rows cannot occur consecutively. Every step therefore reduces population or forces its reduction at the next step.
+
+The cache records existence, retaining both orientations. Recovery explores every feasible child even when existence was established by the first child. Every recovered row string is checked again using coordinate sets for population, exposed edges, boundary H and candidate vacancies. The minimum excess of conflicts over twice the permitted vacancies left unused was two. Thus none of the 288 layouts can realise the required singleton P sites.
+
+## Controls and limits
+
+At width two and budget four, a layout has at most three nonempty rows. Two intervening blanks would require at least three vertical runs and three horizontal runs. Exhausting heights one through four therefore suffices. Across 24 parameter settings the exact row-string sets matched direct coordinate enumeration, including empty and nonempty results. These tiny boards cannot have interior H. Interior counts on surviving full-size layouts are checked by coordinates, but that check alone cannot detect a false rejection. The independent recurrence and the geometric proof are both needed. Connected layouts and chain placement are outside this test.
+
+## Reproduction file `strip.py`
+
+````python
+"""Independent S100b disconnected-case check. Standard Python 3.10+."""
+from functools import lru_cache
+from itertools import product
+import re
+
+S = "PPPHHPPHHHHPPHHHPHHPHHPHHHHPPPPPPPPHHHHHHPPHHHHHHPPPPPPPPPHPHHPHHHHHHHHHHHPPHHHPHHPHPPHPHHHPPPPPPHHH"
+
+
+def check(condition):
+    if not condition:
+        raise ValueError("unexpected certificate result")
+
+
+def summaries():
+    blocks = []
+    for match in re.finditer("H+(?:PH+)*", S):
+        segment = match.group()
+        boundary = sum(S[i] == "H" and "P" in S[i-1:i+2]
+                       for i in range(*match.span()))
+        blocks.append((segment.count("H"), segment.count("P"), boundary))
+    check(tuple(map(sum, zip(*blocks))) == (56, 8, 30))
+    check(len(S) == 100 and "HPHPH" not in S and
+          sum(S[i:i+2] == "HH" for i in range(99)) == 39)
+    check(min(h+q for h, q, b in blocks) >= 2)
+    return {tuple(map(sum, zip(*(a for a, bit in zip(blocks, bits) if bit))))
+            for bits in product((0, 1), repeat=len(blocks))
+            if any(bits) and not all(bits)}
+
+
+def conflicts(rows, width, n, q, b, budget):
+    h = {complex(x, y) for y, mask in enumerate(rows)
+         for x in range(width) if mask >> x & 1}
+    near = lambda p: {p+1, p-1, p+1j, p-1j}
+    outside = set().union(*(near(p) for p in h)) - h
+    candidates = {p for p in outside if len(near(p) & h) >= 2}
+    check(len(h) == n and len(candidates) >= q)
+    check(sum(bool(near(p)-h) for p in h) >= b)
+    check(sum(len(near(p)-h) for p in h) <= 2*budget)
+    forced = {p for p in candidates if len(near(p) & h) == 2}
+    return sum(len(near(p) & forced) >= 2 for p in h) - 2*(len(candidates)-q)
+
+
+def solve(t, cases, control=False):
+    width = t//2
+    full = (1 << width)-1
+    masks = range(full+1)
+    size = [m.bit_count() for m in masks]
+    runs = [size[m & ~(m << 1)] for m in masks]
+    # A suffix of h occupied rows can use at most k+D-h columns.
+    bound = [[max(h*min(width, k+D-h) for h in range(D+1))
+              for D in range(t+1)] for k in range(width+1)]
+
+    @lru_cache(None)
+    def options(x, left, budget):
+        return [(y, left-size[y], budget-cost)
+                for y in range(int(x == 0), full+1)
+                if size[y] <= left and
+                (cost := runs[y] + size[y & ~x]) <= budget and
+                left-size[y] <= bound[size[y]][budget-cost]]
+
+    @lru_cache(None)
+    def count(a, x, y):
+        # Finalise the middle row from a complete triple of rows.
+        l, r = (x << 1) & full, x >> 1
+        vacant = ~x & ((a & y) | (l & r) | ((a | y) & (l | r)))
+        return size[vacant], size[x & a & y & l & r]
+
+    @lru_cache(None)
+    def viable(a, x, left, budget, need, allowance):
+        if not left:
+            return count(a, x, 0)[0] >= need
+        for state in successors(a, x, left, budget, need, allowance):
+            if viable(*state):
+                return True
+        return False
+
+    def successors(a, x, left, budget, need, allowance):
+        for y, rest, remaining in options(x, left, budget):
+            gained, charged = count(a, x, y)
+            if charged <= allowance:
+                yield x, y, rest, remaining, max(0, need-gained), allowance-charged
+
+    def recover(state, rows):
+        if state[2] == 0:
+            yield rows
+        else:
+            for child in successors(*state):
+                if viable(*child):
+                    yield from recover(child, rows+(child[1],))
+
+    for n, q, b in cases:
+        root = (0, 0, n, t, q, n-b)
+        if control:
+            actual = set(recover(root, ())) if viable(*root) else set()
+            expected = set()
+            for height in range(1, 5):
+                for rows in product(masks, repeat=height):
+                    if not rows[0] or not rows[-1] or any(
+                            x == y == 0 for x,y in zip(rows,rows[1:])):
+                        continue
+                    if sum(size[x] for x in rows) != n:
+                        continue
+                    try:
+                        conflicts(rows, width, n, q, b, t)
+                    except ValueError:
+                        continue
+                    expected.add(rows)
+            check(expected == actual)
+            yield len(actual)
+        elif viable(*root):
+            gaps = [conflicts(rows, width, n, q, b, t) for rows in recover(root, ())]
+            print("residual", (t,n,q,b), len(gaps), min(gaps))
+            check(min(gaps) > 0)
+            yield (t, n, q, b, len(gaps))
+    for cached in (options, count, viable):
+        cached.cache_clear()
+
+
+if __name__ == "__main__":
+    # t=4, width two. At most three nonempty rows and at most
+    # two empty intervening rows. Two blanks would cost six or more.
+    tests = [(n,q,b) for n in range(1,5) for q in range(3) for b in (0,n)]
+    results = list(solve(4, tests, control=True))
+    check(0 in results and max(results) > 0)
+    print(len(results), "small controls passed")
+    groups = summaries()
+    check(len(groups) == 382)
+    counts, residual = [], []
+    for d in range(3, 12):
+        t = 22-d
+        cases = sorted((n,q,b) for n,q,b in groups
+                       if 4*(n+q) <= t*t and 4*(64-n-q) <= d*d)
+        counts.append(len(cases))
+        residual.extend(solve(t, cases))
+    print("split counts", counts)
+    check(counts == [1,3,7,15,17,11,0,0,0])
+    check(residual == [(19,54,8,28,288)])
 ````
