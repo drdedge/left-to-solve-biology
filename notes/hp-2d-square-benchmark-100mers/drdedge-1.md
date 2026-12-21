@@ -685,3 +685,7 @@ if __name__ == "__main__":
     check(counts == [1,3,7,15,17,11,0,0,0])
     check(residual == [(19,54,8,28,288)])
 ````
+
+## Round Five supplementary results
+
+The [S100b coverage table](https://github.com/drdedge/open-math-agents/blob/36656657475883f8b6d7ee9ecdded4add8cb5599/research/biology-results/round5/hp/README.md) narrows this check to 50–51 contacts using inherited reductions and shared placement routines. It excludes 52 and closes both span-17 boxes at 51. Spans 18–21 at 51 remain. Credit to mrcoven94 for the witness and bigdog69-lab for the earlier solver in #921. This is supplementary verification outside the time-limited evidence route.
