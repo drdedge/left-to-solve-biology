@@ -472,3 +472,7 @@ if __name__=="__main__":
     if not __debug__:raise RuntimeError("Enable assertions")
     main(45)
 ````
+
+## Round Five supplementary results
+
+The [prefix audit](https://github.com/drdedge/open-math-agents/blob/36656657475883f8b6d7ee9ecdded4add8cb5599/research/biology-results/round5/td/audit/README.md) identifies shared generation assumptions with #410. For the separate 22-letter question, the [updated orbit correction](https://github.com/drdedge/open-math-agents/blob/36656657475883f8b6d7ee9ecdded4add8cb5599/research/biology-results/round5/td/check/README.md) raises the conditional count at distance 12 to 46,171,801,395,014,111,875 under the stated moment, trace and smaller-diameter inputs. This supplies neither a distance-13 witness nor a replacement TD(18) certificate.
