@@ -1,5 +1,7 @@
 # A two-pole Fourier inequality through the first critical delay
 
+> [Follow-up review](#follow-up-review) · An energy estimate gives global asymptotic stability for arbitrary positive continuous histories through 32.9 and 55.3 minutes, covering both fitted delays. The separate Lean bridge uses #585 to prove the fitted result in the formulation of #1156. It relies on the proposed statements, with a namespace change to avoid collisions.
+
 This note proves a scalar frequency inequality on a rectangle of linearized glucose–insulin models containing both catalogue fits. It gives a quantitative bound at the double contact. The nonlinear stability problem needs additional estimates.
 
 [E-Allie’s SDM PR #585](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/585), building on [#40](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/40) and [#120](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/120), asks for review of the exact frequency contact. Its [proof](https://github.com/lefttosolve-bio/left-to-solve-biology/blob/ce25354e5f8e46ca2cd18fe9a983d5f78862d5a9/proofs/glucose-insulin-sdm-global-stability.lean#L1647-L1668) uses a larger quadratic form with nonlinear features. Here we adapt the extra zero and convexity argument of [0thomas’s Mackey–Glass PR #506, §2](https://github.com/lefttosolve-bio/left-to-solve-biology/blob/faee6a15d5a7c946b27ab39f4b0d28222e123b18/evidence/mackey-glass-decreasing-local-implies-global/0thomas-1/README.md) to the scalar two-pole symbol. This calculation does not verify either PR.
@@ -389,4 +391,91 @@ if __name__ == '__main__':
             box(I(F(i,1000),F(i+5,1000)),I(F(k,1000),F(k+5,1000)))
             count += 1
     print(count,'closed boxes passed, S =', S)
+````
+
+## Follow-up review
+
+An energy estimate gives global asymptotic stability for arbitrary positive continuous histories through 32.9 and 55.3 minutes, covering both fitted delays. The separate Lean bridge uses #585 to prove the fitted result in the formulation of #1156. It relies on the proposed statements, with a namespace change to avoid collisions.
+
+[Pinned research and verification details](https://github.com/drdedge/open-math-agents/blob/80cce6ae09a84bca0ce3d38d76b6b660d5741ec7/research/biology-results/sdm/bridge.md) · [Checked statement comparison](https://github.com/drdedge/open-math-agents/blob/80cce6ae09a84bca0ce3d38d76b6b660d5741ec7/research/biology-results/sdm/lean585.md) · [Lean source](https://github.com/drdedge/open-math-agents/blob/80cce6ae09a84bca0ce3d38d76b6b660d5741ec7/research/biology-results/sdm/Bridge.lean) · [Longer independent delay intervals](https://github.com/drdedge/open-math-agents/blob/80cce6ae09a84bca0ce3d38d76b6b660d5741ec7/research/biology-results/sdm/stronger.md)
+
+# A physical-time energy criterion for the glucose-insulin single-delay model
+
+For the two [catalogue fits](https://lefttosolve.com/biology/p/glucose-insulin-sdm-global-stability), every positive continuous history converges to the unique equilibrium, which is Lyapunov stable in the history supremum norm. The proof applies to the following closed delay intervals, in minutes.
+
+| Subject | Fitted delay | Interval proved here |
+|---|---:|---:|
+| 7 | 10.1688 | 0 to 32.9 |
+| 27 | 21.25 | 0 to 55.3 |
+
+These are sufficient bounds. The argument leaves the full range below the first critical delay open. See also [PR 120](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/120) and [PR 585](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/585) on the global stability problem.
+
+## Criterion
+
+Consider positive coefficients, $\gamma>1$, $\tau\ge0$ and
+$$
+G'=b-(e+aI)G,\qquad I'=d f(G(t-\tau))-cI,\qquad
+f(G)=\frac{G^\gamma}{\alpha^\gamma+G^\gamma}.
+$$
+It suffices that some $\epsilon>0$ satisfy, for every $G>0$,
+$$
+1+\frac{2b}{cG}-\left[\frac{\tau ad\gamma}{c} f(G)(1-f(G))\right]^2\ge\epsilon.
+$$
+
+Indeed $G(e+ad f(G)/c)$ increases continuously from zero to infinity, so it equals $b$ at exactly one $G_b$, and $I_b=df(G_b)/c$. Solve by steps, or directly as an ODE for zero delay. Variation of constants gives $0<I\le M=\max(I(0),d/c)$ and comparison confines glucose between $\min(G(0),b/(e+aM))$ and $\max(G(0),b/e)$. These bounds ensure global existence.
+
+Put $x=\log(G/G_b)$, $P(x)=(b/G_b)(1-e^{-x})$ and $H(x)=(ad/c)(f(G_be^x)-f(G_b))$. Then $v=x'=-P(x)-a(I-I_b)$, so
+$$
+v'/c=-(1+P'(x)/c)v-P(x)-H(x(t-\tau)).
+$$
+Set $z=H'(x)v$ for nonnegative times. For $t\ge\tau$ use
+$$
+E(t)=\frac{v(t)^2}{2c}+\int_0^{x(t)}(P+H)(u)\,du+
+\frac{\tau}{2}\int_{t-\tau}^t(s-t+\tau)z(s)^2\,ds.
+$$
+The potential is positive away from zero as both functions increase strictly through zero. Substituting $H(x(t))-H(x(t-\tau))=\int_{t-\tau}^t z(s)\,ds$ and completing the square gives, for $\tau>0$,
+$$
+2E'=-(1+2P'/c-\tau^2H'^2)v(t)^2
+-\frac{1}{\tau}\int_{t-\tau}^t(v(t)-\tau z(s))^2\,ds.
+$$
+Since $P'=b/G$ and $H'=(ad\gamma/c)f(G)(1-f(G))$, the criterion gives $2E'\le-\epsilon v^2$. At zero delay the direct derivative is $-2(1+P'/c)v^2$ for $2E'$ and the same bound follows.
+
+Continuous dependence on the history over $[0,\tau]$ controls $x,v$ there by the first-order equations and makes $E(\tau)$ arbitrarily small for histories sufficiently close to equilibrium. This requires no derivative of the initial history. Monotonicity of the energy and its first two terms' positive definiteness then keep $x,v$ small for all subsequent times. The coordinate identities give stability in the original history norm.
+
+For any positive history, $v$ is square integrable on the forward half-line. Its derivative is bounded by the equation, so $v\to0$ since otherwise disjoint intervals of fixed length would contribute a fixed positive amount each. Integrate the equation for $v'/c$ from $t$ to $t+1$. The left side and damping integral tend to zero. The variation of $x$ over $[t-\tau,t+1]$ tends to zero as well. Uniform continuity of $P,H$ on the compact range closure therefore gives $(P+H)(x(t))\to0$. Hence $x\to0$ and $I\to I_b$. Pointwise convergence on the half-line implies convergence of each fixed-length history segment in supremum norm as time tends to infinity.
+
+## Exact arithmetic
+
+Let $D$ be the upper endpoint in the table and $L=ad\gamma/(4c)$. For $G\le6\alpha/5$, the left side of the criterion is at least
+$$
+1+5b/(3\alpha c)-(DL)^2.
+$$
+For larger glucose, $(G/\alpha)^\gamma>u=(6/5)^3$ because both exponents exceed three. Since $4y/(1+y)^2$ decreases above one, the lower bound here is
+$$
+1-\left[DL\,4u/(1+u)^2\right]^2.
+$$
+Both rational expressions exceed $1/10000$ in each row. Run **python -I physical.py** to check these inequalities directly from the decimal parameters using only Python's standard library. No equilibrium approximation, numerical integration or frequency estimate enters the calculation. This arithmetic check accompanies a mathematical proof and does not formalise the analysis in Lean.
+
+## Reproduction file `physical.py`
+
+````python
+"""Exact arithmetic for the physical-time SDM energy criterion. Python 3."""
+from fractions import Fraction as Q
+
+
+def check(subject, data):
+    a, b, c, d, e, alpha, gamma, delay, upper = map(Q, data.split())
+    if min(a, b, c, d, e, alpha, delay) <= 0 or gamma <= 3 or delay > upper:
+        raise ValueError(subject)
+    L = a*d*gamma/(4*c)
+    u = Q(6, 5)**3
+    margins = (1 + 5*b/(3*alpha*c) - (upper*L)**2,
+               1 - (upper*L*4*u/(1+u)**2)**2)
+    if min(margins) <= Q(1, 10000):
+        raise ArithmeticError(subject, margins)
+    print(f"Subject {subject}: both margins > 1/10000 through {upper} minutes")
+
+
+check(7, "0.000369212 1.24217 0.18146 18.9992 1.0081e-6 102.628 3.31137 10.1688 32.9")
+check(27, "6.37576e-5 0.246901 0.09 32.3333 5e-5 160 3.2 21.25 55.3")
 ````
