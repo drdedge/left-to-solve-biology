@@ -479,3 +479,7 @@ def check(subject, data):
 check(7, "0.000369212 1.24217 0.18146 18.9992 1.0081e-6 102.628 3.31137 10.1688 32.9")
 check(27, "6.37576e-5 0.246901 0.09 32.3333 5e-5 160 3.2 21.25 55.3")
 ````
+
+## Round Five supplementary results
+
+[Both builds](https://github.com/drdedge/open-math-agents/blob/36656657475883f8b6d7ee9ecdded4add8cb5599/research/biology-results/round5/sdm/build/README.md) and a [second internal replay](https://github.com/drdedge/open-math-agents/blob/36656657475883f8b6d7ee9ecdded4add8cb5599/research/biology-results/round5/sdm/second/README.md) passed the guards and LeanChecker for the proposed #40 and #1156 types. Only #1156 explicitly requires per-history existence. The [distributed-delay calculation](https://github.com/drdedge/open-math-agents/blob/36656657475883f8b6d7ee9ecdded4add8cb5599/research/biology-results/round5/sdm/analysis/README.md) addresses a different question from the larger fixed-delay result in #585. Its [formal coverage](https://github.com/drdedge/open-math-agents/blob/36656657475883f8b6d7ee9ecdded4add8cb5599/research/biology-results/round5/sdm/bridge/README.md) is conditional. See also #120, #446 and #1233.
