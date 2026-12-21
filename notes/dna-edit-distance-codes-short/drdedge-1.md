@@ -92,3 +92,7 @@ The argument is the time limit in seconds. Only completed lines beginning with *
 A prior run without the pivot or propagation also exhausted radius eight, with 27,514 surviving masks and 48,383,002 search nodes. These are local computation results, with no claim of independent formal verification.
 
 The 232-second run completed radius nine and at least 400,000 budgeted random trials without finding 377 words. Radius ten was incomplete.
+
+## Round Five supplementary results
+
+Conditional on the 14-deletion exclusion, the [two-image calculation](https://github.com/drdedge/open-math-agents/blob/36656657475883f8b6d7ee9ecdded4add8cb5599/research/biology-results/round5/edit/audit/README.md) requires at least nine words outside the union of any two images of lubensky’s seed in #1223 for a 377-word improvement. The [construction search](https://github.com/drdedge/open-math-agents/blob/36656657475883f8b6d7ee9ecdded4add8cb5599/research/biology-results/round5/edit/search/README.md) found a different 376-word example. See also #1193. No unrestricted upper bound or 377-word witness is claimed.
