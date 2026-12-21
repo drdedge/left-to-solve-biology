@@ -1,5 +1,7 @@
 # Counting exact distances on 22 letters by weighting marked contractions
 
+> [Follow-up review](#follow-up-review) · The new correction raises the conditional count on 22 letters to at least 46,158,104,419,996,109,115 under the stated moment and trace inputs. Separately, the replay of #410 returned TD(18) = 10. Neither calculation supplies a distance-13 example.
+
 Under the published $TD(16)=9$ bound and the sign and bin-count inputs below, at least **46,158,096,274,917,213,454** permutations of 22 letters have adjacent block-transposition distance **exactly 12**. The gain over #15620 is **23,225,792,685,281,490** words under the same assumptions. Neither the 18-letter nor 20-letter upper bound is used. The estimate concerns the distribution of distances. It leaves $TD(22)$ open and does not provide a permutation beating the general lower bound.
 
 The improvements come from discounting lifts with many possible inverse cuts and bounding how many low-winding circles can occur. Even a valid marked lift may be counted fractionally because every eligible inverse cut yields a smaller exceptional instance.
@@ -290,4 +292,183 @@ if __name__=='__main__':
         raise RuntimeError('Enable assertions')
     test_capacity()
     bounds()
+````
+
+## Follow-up review
+
+The new correction raises the conditional count on 22 letters to at least 46,158,104,419,996,109,115 under the stated moment and trace inputs. Separately, the replay of #410 returned TD(18) = 10. Neither calculation supplies a distance-13 example.
+
+[Pinned research and verification details](https://github.com/drdedge/open-math-agents/blob/80cce6ae09a84bca0ce3d38d76b6b660d5741ec7/research/biology-results/td/frontier.md) · [Sign argument and inputs](https://github.com/drdedge/open-math-agents/blob/80cce6ae09a84bca0ce3d38d76b6b660d5741ec7/research/biology-results/td/secondary.md) · [Independent replay of the primary result](https://github.com/drdedge/open-math-agents/blob/80cce6ae09a84bca0ce3d38d76b6b660d5741ec7/research/biology-results/td/replay410.md) · [Fallback checks](https://github.com/drdedge/open-math-agents/blob/80cce6ae09a84bca0ce3d38d76b6b660d5741ec7/research/biology-results/td/exceptions.md)
+
+# Removing targets with a bounded step and a four-cycle
+
+There are at least **45,866,960,290,886,840,829** permutations of 22 letters at distance exactly 12 using only the [16-letter bound](https://arxiv.org/abs/2609.17493v3) as an external numerical premise and the proof in secondary.md. With the additional moment inputs of main.md this rises to **46,158,104,419,996,109,115**. This second estimate improves main.md by 8,145,078,895,661. Neither calculation uses the proposed 18- or 20-letter upper bounds.
+
+## A disjoint correction to the zero bin
+
+Use S(i)=i+1 modulo m and F=SG. Restrict G to full cycles for which each F edge subtracts an integer between 1 and h=floor((m-1)/3). Then F has no cycles of length at most three because their step sum would be strictly between zero and m. The backwards G steps are between 2 and h+1, so even two consecutive ones sum to less than m for m=19,21,23. Thus **every centre is negative**. Count only those instances where F has at least one four-cycle. F cannot be full.
+
+These instances are included with weight one in the fixed-point-free bin of secondary.md. They also contribute exactly one to the unrounded majorant of [#15620, section 1](https://github.com/mv2sa/left-to-solve-biology/blob/17753289813f8cb00e751c72ebf6b560816deb5f/notes/transposition-diameter-s18/mv2sa-3.md), since every term involving a selected two- or three-cycle vanishes. The majorant is nonnegative on every other non-full target by that note's inequality (1). Explicitly for r two- and three-cycles combined and x two-cycles, one needs alpha times binom(x,3) at most (r-1)(r-2)/2. This is automatic for x at most two. Otherwise it follows from alpha*x <= 3, since x <= 6 for m=19 or x <= 8 for m=21,23 whenever those bounds hold. For larger x check separately. At m=19, x=7 leaves five vertices and eight total cycles if they form one cycle, forbidden by parity. Splitting five without another pair is impossible. Eight pairs leave a triple, and half of 56 equals 28, as required. At m=21 nine pairs leave a triple, forbidden by parity. At m=23 nine pairs leave five vertices, again forbidden unless there is another pair. Ten pairs leave a triple and 3/8 times 120 equals 45. Thus the integer correction survives rounding down, without relying on probabilistic independence.
+
+## Counting
+
+Each selected four-cycle has step sum m since 4h<2m. Enumerate ordered quadruples summing to m, starting the cycle at zero. A step from v of size d forces G(v)=v-d-1. Forbid these four images at other sources. Count Hamiltonian cycles in the resulting directed graph by starting at zero and storing the endpoint and the mask of vertices still to visit. Sum recursively over allowed unused successors. When the mask is empty count one precisely if the endpoint has an allowed edge to zero. This counts each rooted discrepancy once for this choice of marked cycle.
+
+Rotating a quadruple and translating its new start to zero preserves the count, so evaluate just one per orbit with its actual orbit size. Multiply by m for translations and divide by four for starts. Every target has at most floor((m-4)/4) four-cycles since m is odd and the residual cycle has length at least four. At m=19 three four-cycles would leave seven sites in a single cycle. Four cycles on 19 sites give odd sign, whereas F is the product of two even permutations. Thus the multiplicity limits are 2, 4 and 4. The marked totals are 6,875,226, 22,700,748 and 4,249,876,198, also checked by independently contracting the forced paths. Divide by the corresponding maximum and round up since the number of targets is integral.
+
+| m | Additional exclusions | Revised zero bin using #15620 |
+|---:|---:|---:|
+| 19 | 3,437,613 | 93,728,249,524 |
+| 21 | 5,675,187 | 14,433,011,801,359 |
+| 23 | 1,062,469,050 | 2,700,633,315,232,264 |
+
+Run python -I frontier.py next to continuation.py. The zero-correction pass reproduced both earlier calculations. Using the new bins in main.md with its upward-rounded trace bounds gives U21 <= 224,298,553,755,066 and U23 <= 400,844,997,224,130,885. The script also recalculates secondary.md with no short-cycle moments. Assuming [#410](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/410) instead as the starting diameter gives 46,480,477,344,918,357,547, or with [#1182](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1182) gives 46,554,630,853,738,061,152 by this latter method. These are alternative lower bounds on the same family.
+
+The weighted calculation retains the moment values from #15620 and transfer bounds from main.md. The new replay does not recompute those moments or traces. The correction removes invalid targets only. A positive upper bound on the remaining exceptions does not establish any exception exists, and the argument covers only sign failures with single-cycle discrepancies. It leaves distance 13 unresolved.
+
+## Reproduction file `frontier.py`
+
+````python
+"""Run with python -I frontier.py. No external packages."""
+from itertools import product
+from functools import lru_cache
+
+def count(m, steps):
+    # A selected target cycle visits 0 then subtracts successive steps.
+    v=0
+    forced={}
+    for d in steps:
+        forced[v]=(v-d-1)%m
+        v=(v-d)%m
+    assert not v and len(forced)==len(steps)
+    banned=sum(1<<v for v in forced.values())
+    allowed=[1<<forced[i] if i in forced else
+             sum(1<<((i-d-1)%m) for d in range(1,(m-1)//3+1)) & ~banned
+             for i in range(m)]
+    @lru_cache(None)
+    def visit(i,left):
+        if not left:
+            return allowed[i]&1
+        choices=allowed[i]&left
+        total=0
+        while choices:
+            bit=choices&-choices
+            choices-=bit
+            total+=visit(bit.bit_length()-1,left-bit)
+        return total
+    result=visit(0,(1<<m)-2)
+    visit.cache_clear()
+    return result
+
+def extra(m):
+    total=0
+    for p in product(range(1,(m-1)//3+1),repeat=4):
+        if sum(p)!=m:continue
+        orbit={p[i:]+p[:i] for i in range(4)}
+        if min(orbit)==p:
+            total+=len(orbit)*count(m,p)
+    assert m*total%4==0
+    multiplicity = 2 if m == 19 else (m-4)//4  # parity excludes 4+4+4+7 at 19
+    return (m*total//4 + multiplicity - 1)//multiplicity
+
+if __name__=='__main__':
+    from fractions import Fraction as Q
+    from math import comb
+    e=[extra(m) for m in (19,21,23)]
+    print("extra exclusions",e)
+    assert e==[3437613,5675187,1062469050]
+    for row in ([0,0,0],e):
+        a,b,c=row
+        u=93731687137-a
+        penalty=(19*490+229+Q(203,3))*u-19*90*48253522340-6077082184864
+        d=14433017476546-b
+        f=75664726808165
+        v=(21*190*u-Q(21,570)*penalty+2*d+f)//2
+        p=Q(23,21*46)*max(0,4427*(v-d-f)-336*58977493587545-9597671134235423)
+        bins=[2700634377701314-c,15720365417255739,69876639468867166,227409933385181182]
+        w=(23*231*v-p+sum((4-i)*x for i,x in enumerate(bins)))//4
+        print("weighted",u,v,w,46558949417220240000-w)
+        import runpy
+        from pathlib import Path
+        lib=runpy.run_path(str(Path(__file__).with_name("continuation.py")))
+        A=dict(enumerate(lib["bins"](23),3))
+        for base in (17,19,21):
+            bad=0
+            for m in range(base+2,24,2):
+                bins=lib["fixed"](A,m)
+                bins[0]-=row[(m-19)//2]
+                bad=min((m*comb(m-1,2)*bad+sum((t-j)*x for j,x in enumerate(bins[:t])))//t for t in range(1,m+1))
+            print("fixed",base-1,46558949417220240000-bad)
+````
+
+## Reproduction file `continuation.py`
+
+````python
+"""Supplementary verification of exact-distance lower bounds beyond 22 letters."""
+from math import factorial,comb
+from fractions import Fraction
+from collections import defaultdict
+from itertools import accumulate, permutations
+
+def bins(limit):
+    shift=factorial(limit).bit_length()
+    mask=(1<<shift)-1
+    row={(1,1,2):1<<shift,(2,2,1):1}
+    for size in range(3,limit+1):
+        totals=sum(v << (shift*((b<c)+(c>a))) for (a,b,c),v in row.items())
+        data=[(totals>>(shift*i))&mask for i in range(size+1)]
+        assert sum(data)==factorial(size-1)
+        yield data
+        if size==limit:break
+        groups=defaultdict(lambda:[0]*size)
+        for (a,b,c),v in row.items():groups[a,c][b]=v
+        nxt=defaultdict(int)
+        for (a,c),data in groups.items():
+            prefix=[0]+list(accumulate(data))
+            total=prefix[-1]
+            for r in range(1,size+1):
+                oriented=prefix[c]-prefix[r]+(total if c<r else 0)
+                nxt[a+(a>=r),c+(c>=r),r]+=total-oriented+(oriented<<shift)
+        row=nxt
+
+def fixed(A,m):
+    a=A[m].copy()
+    for n in range(3,m):
+        for j,v in enumerate(A[n]):
+            if not v:continue
+            for i in range(min(j,n-1)+1):
+                a[i]+=(-1)**(m-n)*Fraction(m,n)*v*comb(j,i)*comb(m-j-1,n-i-1)
+    a[0]+=sum((-1)**(m-i)*comb(m,i) for i in range(3))
+    assert all(v>=0 and int(v)==v for v in a)
+    return list(map(int,a))
+
+def brute(m):
+    all_counts=[0]*(m+1)
+    no_fixed=[0]*(m+1)
+    for q in permutations(range(1,m)):
+        g=(0,)+q
+        j=sum((g[i]-g[i-1])%m<(g[(i+1)%m]-g[i-1])%m for i in range(m))
+        all_counts[j]+=1
+        if all((g[i]+1)%m!=g[i-1] for i in range(m)):
+            no_fixed[j]+=1
+    return all_counts,no_fixed
+
+
+def main(limit):
+    A={i:v for i,v in enumerate(bins(limit),3)}
+    for i in range(3,10):
+        assert brute(i)==(A[i],fixed(A,i))
+    assert fixed(A,23)[:4]==[4318564544647898,26463572361787453,121498077193125118,407928021230227349]
+    for first in [400853142303026546,2700634377701314]:
+        bad=first
+        for m in range(25,limit+1,2):
+            p=fixed(A,m)
+            h=(2*factorial(m-1)//(m+1)-factorial(m-1)//(2**(m//2)))//2
+            bad,t=min(((m*comb(m-1,2)*bad+sum((t-j)*v for j,v in enumerate(p[:t])))//t,t) for t in range(1,m+1))
+            if bad>=h:break
+            print(m-1,t,h-bad,(h-bad)*1000000//factorial(m-1))
+        print()
+if __name__=="__main__":
+    if not __debug__:raise RuntimeError("Enable assertions")
+    main(45)
 ````
