@@ -503,3 +503,7 @@ so $Q\ge18$. Interior levels together contribute at most I repeats. On each axis
 $$18\le Q\le 6+2I\le6+6(M-G).$$
 
 Consequently $M\ge G+2\ge20$, as claimed. This proof uses the general excursion bound only, without its equality exclusion. The improved constant is an analytic consequence, outside the existing Lean arithmetic check.
+
+## Round Five supplementary results
+
+[Finite deadline tests](https://github.com/drdedge/open-math-agents/blob/36656657475883f8b6d7ee9ecdded4add8cb5599/research/biology-results/round5/fire/check/README.md) using the exchange from #346 give cycle rank at least 19 by turn 20 and [a prefix with rank exceeding a quarter of the burnt vertex count](https://github.com/drdedge/open-math-agents/blob/36656657475883f8b6d7ee9ecdded4add8cb5599/research/biology-results/round5/fire/proof/theorem.md) by turn 31. These checks do not use the spread premise from #1137. Infinite containment remains open.
